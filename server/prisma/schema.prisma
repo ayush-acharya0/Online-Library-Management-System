@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  LIBRARIAN
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  FULFILLED
+}
+
+enum CopyStatus {
+  AVAILABLE
+  RESERVED
+  ON_LOAN
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  borrowRequests  BorrowRequest[] @relation("RequestingStudent")
+  decidedRequests BorrowRequest[] @relation("RequestDecisionMaker")
+  loans           Loan[]          @relation("BorrowingStudent")
+  issuedLoans     Loan[]          @relation("LoanIssuer")
+  returnedLoans   Loan[]          @relation("LoanReturner")
+
+  @@map("users")
+}
+
+model Book {
+  id         String    @id @default(uuid()) @db.Uuid
+  title      String
+  author     String
+  isbn       String    @unique
+  publisher  String
+  category   String
+  quantity   Int
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  copies         BookCopy[]
+  borrowRequests BorrowRequest[]
+
+  @@index([title])
+  @@index([author])
+  @@index([category])
+  @@index([archivedAt])
+  @@map("books")
+}
+
+model BookCopy {
+  id         String     @id @default(uuid()) @db.Uuid
+  bookId     String     @map("book_id") @db.Uuid
+  copyNumber Int        @map("copy_number")
+  status     CopyStatus @default(AVAILABLE)
+  archivedAt DateTime?  @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  book            Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  reservedRequests BorrowRequest[] @relation("ReservedCopyForRequest")
+  loans            Loan[]          @relation("CopyLoans")
+
+  @@unique([bookId, copyNumber])
+  @@index([bookId, status])
+  @@index([status])
+  @@map("book_copies")
+}
+
+model BorrowRequest {
+  id             String        @id @default(uuid()) @db.Uuid
+  studentId      String        @map("student_id") @db.Uuid
+  bookId         String        @map("book_id") @db.Uuid
+  reservedCopyId String?       @map("reserved_copy_id") @db.Uuid
+  status         RequestStatus @default(PENDING)
+  requestDate    DateTime      @default(now()) @map("request_date") @db.Timestamptz(3)
+  decidedAt      DateTime?     @map("decided_at") @db.Timestamptz(3)
+  decidedById    String?       @map("decided_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  student      User      @relation("RequestingStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  book         Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  reservedCopy BookCopy? @relation("ReservedCopyForRequest", fields: [reservedCopyId], references: [id], onDelete: Restrict)
+  decidedBy    User?     @relation("RequestDecisionMaker", fields: [decidedById], references: [id], onDelete: SetNull)
+  loan         Loan?
+
+  @@index([studentId, status])
+  @@index([bookId, status])
+  @@index([status, requestDate])
+  @@map("borrow_requests")
+}
+
+model Loan {
+  id           String     @id @default(uuid()) @db.Uuid
+  requestId    String     @unique @map("request_id") @db.Uuid
+  studentId    String     @map("student_id") @db.Uuid
+  copyId       String     @map("copy_id") @db.Uuid
+  issuedById   String     @map("issued_by_id") @db.Uuid
+  returnedById String?    @map("returned_by_id") @db.Uuid
+  issueDate    DateTime   @default(now()) @map("issue_date") @db.Timestamptz(3)
+  dueDate      DateTime   @map("due_date") @db.Date
+  returnDate   DateTime?  @map("return_date") @db.Timestamptz(3)
+  status       LoanStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  request    BorrowRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  student    User          @relation("BorrowingStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  copy       BookCopy      @relation("CopyLoans", fields: [copyId], references: [id], onDelete: Restrict)
+  issuedBy   User          @relation("LoanIssuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  returnedBy User?         @relation("LoanReturner", fields: [returnedById], references: [id], onDelete: SetNull)
+  fine       Fine?
+
+  @@index([studentId, status])
+  @@index([copyId, status])
+  @@index([status, dueDate])
+  @@index([dueDate])
+  @@map("loans")
+}
+
+model Fine {
+  id          String   @id @default(uuid()) @db.Uuid
+  loanId      String   @unique @map("loan_id") @db.Uuid
+  overdueDays Int      @map("overdue_days")
+  ratePerDay  Decimal  @map("rate_per_day") @db.Decimal(10, 2)
+  amount      Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@map("fines")
+}

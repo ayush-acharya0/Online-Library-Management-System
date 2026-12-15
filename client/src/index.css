@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    monospace;
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-slide-up: slide-up 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased;
+  }
+
+  ::selection {
+    @apply bg-neutral-900 text-white;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+  }
+}
+
+@layer utilities {
+  .skeleton {
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+    @apply rounded-md bg-neutral-200;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .table-shell {
+    @apply overflow-hidden rounded-lg border border-neutral-200 bg-white;
+  }
+
+  .table-scroll {
+    @apply overflow-x-auto;
+  }
+
+  .data-table {
+    @apply w-full min-w-[700px] border-collapse text-left text-[13px];
+  }
+
+  .data-table thead {
+    @apply border-b border-neutral-200 bg-neutral-50/70;
+  }
+
+  .data-table th {
+    @apply whitespace-nowrap px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500;
+  }
+
+  .data-table td {
+    @apply border-t border-neutral-100 px-4 py-3 align-middle text-neutral-700;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-neutral-50/80;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium text-neutral-700;
+  }
+
+  .field-control {
+    @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500;
+  }
+}

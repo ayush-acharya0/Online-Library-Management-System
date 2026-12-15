@@ -1,0 +1,520 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS) ONLINE LIBRARY MANAGEMENT
+SYSTEM
+
+1.  INTRODUCTION
+
+1.1 Purpose
+
+The purpose of this Software Requirements Specification (SRS) is to
+define the functional and non-functional requirements of the Online
+Library Management System. It describes the system’s features, user
+roles, expected behavior, constraints, and quality requirements.
+
+This document serves as a reference for the development and testing of
+the system.
+
+1.2 Scope
+
+The Online Library Management System is a web-based application designed
+to simplify basic library operations. It allows students to register,
+search for books, check book availability, submit borrowing requests,
+and view their borrowing records.
+
+The system also allows librarians to manage book records, view student
+information, approve or reject borrowing requests, issue books, record
+returns, and monitor overdue books and fines.
+
+The system has only two user roles:
+
+-   Student: Uses the system to search for books and manage borrowing
+    activities.
+-   Librarian: Manages books, student records, borrowing requests, book
+    issuance, and returns.
+
+PostgreSQL will be used as the database management system.
+
+1.3 Definitions and Abbreviations
+
+SRS: Software Requirements Specification. LMS: Library Management
+System. DBMS: Database Management System. PostgreSQL: Relational
+database management system. ISBN: International Standard Book Number.
+UI: User Interface. Authentication: The process of verifying a user’s
+identity. Borrowing Request: A request submitted by a student to borrow
+a book. Due Date: The date by which a borrowed book must be returned.
+Overdue Fine: A penalty charged when a book is returned after its due
+date.
+
+2.  OVERALL DESCRIPTION
+
+2.1 Product Perspective
+
+The Online Library Management System is a web-based application that
+manages library resources and borrowing activities.
+
+The system consists of three main components:
+
+-   Frontend: Provides the interface through which students and
+    librarians use the system.
+-   Backend: Processes requests, manages authentication, applies
+    business rules, and performs library operations.
+-   Database: PostgreSQL stores student and librarian accounts, book
+    information, borrowing requests, loans, returns, and fines.
+
+The frontend communicates with the backend, and the backend communicates
+with the PostgreSQL database to store and retrieve information.
+
+2.2 User Classes and Characteristics
+
+2.2.1 Student
+
+Students are the primary users of the system. They can create their own
+accounts and access library services.
+
+Students can: - Register and log in. - View all books in the library. -
+Search and filter books by title, author, or category. - Check book
+availability. - Submit requests to borrow books. - View currently
+borrowed books and their due dates. - View their borrowing history. -
+Cancel borrowing requests that are still pending.
+
+2.2.2 Librarian
+
+The librarian manages library resources and borrowing activities.
+
+Librarians can: - Log in to the system. - Add new books. - Update
+existing book details. - Delete book records when permitted. - View all
+books and their availability. - View registered student records. -
+Approve or reject borrowing requests. - Issue books to students. -
+Record returned books. - View overdue books and associated fines.
+
+2.3 Operating Environment
+
+The system is intended to operate in the following environment:
+
+-   Application type: Web-based application.
+-   Frontend: Web technologies.
+-   Backend: Server-side application.
+-   Database: PostgreSQL.
+-   Operating systems: Windows, macOS, or Linux.
+-   Browsers: Current versions of Chrome, Firefox, Safari, or Edge.
+-   Network: Internet or local network.
+
+2.4 Design and Implementation Constraints
+
+-   The system shall provide only two user roles: Student and Librarian.
+-   Students shall be able to register independently.
+-   Librarian accounts shall be created through an authorized setup
+    process and shall not be available through public student
+    registration.
+-   Only librarians shall be authorized to manage book records.
+-   Only librarians shall be authorized to approve borrowing requests
+    and confirm book issuance and returns.
+-   PostgreSQL shall be used to manage application data.
+-   A student shall not be issued a book when no copy is available.
+-   The same physical book copy shall not be issued to more than one
+    student at the same time.
+-   Overdue fines shall be calculated according to the library’s defined
+    fine policy.
+
+2.5 Assumptions and Dependencies
+
+-   Users have access to a device and a compatible web browser.
+-   An internet or local network connection is available.
+-   Librarians are responsible for verifying physical book issuance and
+    returns.
+-   The library has defined borrowing limits and return periods.
+-   The library has defined a fine rate for overdue books.
+
+3.  FUNCTIONAL REQUIREMENTS
+
+Functional requirements describe the operations and services that the
+system shall provide.
+
+3.1 Student Functional Requirements
+
+FR-01: Student Registration - The system shall allow new students to
+register independently. - Students shall provide their name, email
+address, and password. - The system shall validate the registration
+information. - The system shall prevent registration using an email
+address that is already registered. - The system shall store student
+passwords securely using password hashing.
+
+FR-02: Student Login - The system shall allow registered students to log
+in using their email address and password. - The system shall verify the
+submitted credentials. - The system shall provide access to
+student-specific functions after successful authentication. - The system
+shall reject invalid login credentials.
+
+FR-03: View All Books - The system shall allow students to view the
+library’s book catalog. - The system shall display relevant book
+information, including title, author, category, and ISBN. - The system
+shall display the availability status of each book.
+
+FR-04: Search and Filter Books - The system shall allow students to
+search for books by title, author, or category. - The system shall
+display books matching the search criteria. - The system shall allow
+students to filter books by category.
+
+FR-05: View Book Availability - The system shall display whether a book
+has available copies or is currently unavailable. - The system shall
+update availability after a book is issued or returned. - Students shall
+be able to check availability before submitting a borrowing request.
+
+FR-06: Request to Borrow Books - The system shall allow students to
+submit borrowing requests for books that have available copies. - The
+system shall store each borrowing request in the database. - The system
+shall assign a Pending status to a request until the librarian reviews
+it. - The system shall prevent students from requesting a book when no
+copy is available.
+
+FR-07: View Borrowed Books - The system shall allow students to view
+their currently borrowed books. - The system shall display the issue
+date and due date of each borrowed book. - The system shall display
+overdue status and any applicable fine information.
+
+FR-08: View Borrowing History - The system shall maintain the borrowing
+history of each student. - Students shall be able to view previously
+borrowed and returned books. - The system shall display relevant issue
+and return dates.
+
+FR-09: Cancel Borrowing Requests - The system shall allow students to
+cancel their pending borrowing requests. - The system shall update the
+request status after cancellation. - Students shall not be allowed to
+cancel requests that have already been approved or issued.
+
+3.2 Librarian Functional Requirements
+
+FR-10: Librarian Login - The system shall allow librarians to log in
+using their authorized credentials. - The system shall verify librarian
+authentication details. - The system shall provide access to
+librarian-specific functions after successful authentication. -
+Unauthorized users shall not be allowed to access librarian operations.
+
+FR-11: Add Books - The system shall allow librarians to add new books to
+the library database. - Librarians shall enter details such as title,
+author, ISBN, publisher, category, and quantity. - The system shall
+validate the entered information. - The system shall store valid book
+records in the database.
+
+FR-12: Update Book Details - The system shall allow librarians to modify
+existing book information. - Librarians shall be able to update titles,
+authors, categories, publishers, and quantities. - The system shall save
+updated information in the database.
+
+FR-13: Delete Books - The system shall allow librarians to delete book
+records when appropriate. - The system shall prevent deletion of a book
+record while copies of that book have active loans. - The system shall
+maintain consistency between book records and related borrowing records.
+
+FR-14: View All Books - The system shall allow librarians to view all
+registered books. - The system shall display book details and current
+availability. - The system shall allow librarians to identify books that
+are currently borrowed.
+
+FR-15: View Student Records - The system shall allow librarians to view
+registered student information. - The system shall display student
+details such as name and email address. - The system shall allow
+librarians to review a student’s borrowing information, including
+pending requests and overdue books.
+
+FR-16: Approve or Reject Borrowing Requests - The system shall allow
+librarians to view pending borrowing requests. - The system shall allow
+librarians to approve or reject a request. - The system shall update the
+request status after the librarian’s decision. - The system shall verify
+book availability before approval. - The system shall prevent approval
+if no copy is available.
+
+FR-17: Issue Books - The system shall allow librarians to issue approved
+books to students. - The system shall record the student, book or copy,
+issue date, and due date. - The system shall update book availability
+after successful issuance. - The system shall create and maintain a
+borrowing transaction in the database.
+
+FR-18: Manage Book Returns - The system shall allow librarians to record
+the return of borrowed books. - The system shall verify the active
+borrowing record before processing a return. - The system shall
+calculate an overdue fine when a book is returned after its due date. -
+The system shall update book availability after a successful return. -
+The system shall update the borrowing transaction to indicate that the
+book has been returned.
+
+FR-19: View Overdue Books - The system shall allow librarians to view
+books that have passed their due dates and have not yet been returned. -
+The system shall display relevant student details, book details, due
+dates, and overdue duration. - The system shall display the calculated
+fine for each overdue loan.
+
+3.3 Fine Calculation Requirements
+
+FR-20: Overdue Fine Calculation - The system shall calculate fines for
+books returned after their due dates. - The fine shall be calculated
+according to the library’s predefined fine rate. - The system shall
+calculate overdue days using the due date and actual return date. - The
+system shall store the calculated fine in the database. - The system
+shall allow librarians to view the fine associated with a borrowing
+transaction.
+
+The basic fine calculation shall be:
+
+Fine = Overdue Days x Fine Per Day
+
+Example: If the fine rate is NPR 5 per day and a book is returned 4 days
+late:
+
+Fine = 4 x NPR 5 = NPR 20
+
+The fine rate shall be configurable according to the library’s policy.
+
+4.  NON-FUNCTIONAL REQUIREMENTS
+
+Non-functional requirements describe the quality attributes and
+performance expectations of the system.
+
+4.1 Performance Requirements - The system should respond to normal user
+requests within 3 seconds under expected operating conditions. - Book
+searches should return results within a reasonable time. - The system
+should support multiple students and librarians accessing it
+simultaneously. - Database queries should be designed for efficient data
+retrieval.
+
+4.2 Security Requirements - The system shall provide authentication for
+students and librarians. - User passwords shall be stored in hashed
+form. - The system shall implement role-based access control. - Students
+shall not be allowed to access librarian functionalities. - Unauthorized
+users shall not be allowed to modify library records. - Data
+transmission shall be protected using HTTPS when deployed.
+
+4.3 Reliability Requirements - The system shall maintain accurate book
+and borrowing records. - The system shall prevent the same physical book
+copy from being issued to multiple students simultaneously. - The system
+shall maintain database consistency during borrowing and return
+operations. - The system shall display appropriate error messages when
+operations fail.
+
+4.4 Usability Requirements - The system shall provide a simple and
+user-friendly interface. - Navigation shall be consistent across
+application pages. - Error messages shall be clear and understandable. -
+Students and librarians should be able to perform their tasks with
+minimal technical knowledge.
+
+4.5 Availability Requirements - The system should be accessible whenever
+the application server is operational. - The system should minimize
+unexpected downtime. - The database should be backed up regularly to
+reduce the risk of data loss.
+
+4.6 Maintainability Requirements - The system shall follow a modular
+development structure. - The source code shall be organized and
+documented. - The system should allow future modifications without
+requiring major changes to the existing architecture.
+
+4.7 Compatibility Requirements - The system shall support modern web
+browsers. - The application should work on desktop computers, laptops,
+tablets, and smartphones. - The user interface should adapt to different
+screen sizes.
+
+5.  EXTERNAL INTERFACE REQUIREMENTS
+
+5.1 User Interface Requirements
+
+The system shall provide the following interfaces:
+
+-   Student Registration Page: Allows new students to create accounts.
+-   Login Page: Allows students and librarians to log in.
+-   Student Dashboard: Displays student-related information and
+    activities.
+-   Librarian Dashboard: Displays library management options.
+-   Book Catalog: Displays books registered in the library.
+-   Book Search Page: Allows students to search and filter books.
+-   Book Details Page: Displays book information and availability.
+-   Borrowing Request Page: Allows students to submit borrowing
+    requests.
+-   Borrowed Books Page: Displays currently borrowed books and due
+    dates.
+-   Borrowing History Page: Displays previous borrowing transactions.
+-   Book Management Page: Allows librarians to add, update, and delete
+    books.
+-   Request Management Page: Allows librarians to approve or reject
+    requests.
+-   Return Management Page: Allows librarians to record returned books.
+-   Overdue Books Page: Displays overdue loans and calculated fines.
+
+5.2 Hardware Interface Requirements - A computer, laptop, tablet, or
+smartphone shall be required to access the application. - A server or
+cloud-hosted environment shall be required to run the application. -
+Network connectivity shall be required for communication between the
+client and server.
+
+5.3 Software Interface Requirements - The frontend shall communicate
+with the backend using HTTP or HTTPS. - The backend shall interact with
+PostgreSQL to store and retrieve application data. - The application
+shall use database operations to create, read, update, and delete
+records. - The application shall validate user input before processing
+it.
+
+6.  DATABASE REQUIREMENTS
+
+The system shall use PostgreSQL as its relational database management
+system.
+
+The following tables are proposed:
+
+6.1 Users Important attributes: - user_id - name - email -
+password_hash - role
+
+Purpose: Stores student and librarian account information. The role
+field distinguishes between Student and Librarian.
+
+6.2 Books Important attributes: - book_id - title - author - ISBN -
+publisher - category - quantity
+
+Purpose: Stores book information and the total number of copies owned by
+the library.
+
+6.3 Borrow_Requests Important attributes: - request_id - student_id -
+book_id - request_date - status
+
+Purpose: Stores student borrowing requests and their status, such as
+Pending, Approved, Rejected, or Cancelled.
+
+6.4 Loans Important attributes: - loan_id - student_id - book_id or
+copy_id - issue_date - due_date - return_date - status
+
+Purpose: Stores book issuance and borrowing records.
+
+6.5 Fines Important attributes: - fine_id - loan_id - amount -
+overdue_days
+
+Purpose: Stores the overdue fine calculated for a borrowing transaction.
+
+6.6 Database Relationships
+
+-   One student can submit multiple borrowing requests.
+-   One student can have multiple borrowing transactions over time.
+-   One book can have multiple borrowing requests.
+-   One book can be borrowed by different students at different times.
+-   One borrowing transaction can have an associated fine.
+-   Librarians can process multiple borrowing requests and returns.
+
+Implementation note: If the library owns multiple physical copies of the
+same title, a separate Book_Copies table with a unique copy identifier
+and availability status is recommended. This makes it possible to track
+each physical copy and prevent the same copy from being issued to
+multiple students at once.
+
+7.  SYSTEM CONSTRAINTS
+
+The following constraints shall apply:
+
+1.  Only students and librarians shall have access to the system.
+
+2.  Students can register independently, but librarian accounts shall be
+    created through an authorized process.
+
+3.  Only librarians can add, update, and delete book records.
+
+4.  Only librarians can approve or reject borrowing requests.
+
+5.  Students cannot request books when no copies are available.
+
+6.  A physical book copy cannot be issued to more than one student at
+    the same time.
+
+7.  Students cannot cancel borrowing requests after they have been
+    approved.
+
+8.  Overdue fines shall be calculated according to the library’s
+    predefined fine policy.
+
+9.  PostgreSQL shall be used to store and manage application data.
+
+10. USE CASE DESCRIPTIONS
+
+8.1 Use Case: Student Registration
+
+Use Case ID: UC-01 Actor: Student Precondition: The student does not
+already have an account. Postcondition: A new student account is
+created.
+
+Main Flow: 1. The student opens the registration page. 2. The student
+enters the required information. 3. The system validates the entered
+information. 4. The system checks whether the email address is already
+registered. 5. The system stores the student information in the
+database. 6. The system confirms successful registration.
+
+8.2 Use Case: Request to Borrow a Book
+
+Use Case ID: UC-02 Actor: Student Precondition: The student is logged in
+and the selected book has an available copy. Postcondition: A borrowing
+request is created with Pending status.
+
+Main Flow: 1. The student logs in to the system. 2. The student searches
+for a book. 3. The system displays the book details and availability. 4.
+The student selects the book and submits a borrowing request. 5. The
+system validates the request. 6. The system stores the request with
+Pending status. 7. The system displays a confirmation message.
+
+8.3 Use Case: Approve and Issue a Book
+
+Use Case ID: UC-03 Actor: Librarian Precondition: A valid pending
+borrowing request exists. Postcondition: The book is issued and the
+borrowing transaction is recorded.
+
+Main Flow: 1. The librarian logs in to the system. 2. The librarian
+opens the pending borrowing requests. 3. The librarian selects a
+request. 4. The system displays the student and book details. 5. The
+librarian verifies book availability. 6. The librarian approves the
+request. 7. The librarian issues the book and assigns a due date. 8. The
+system creates a borrowing transaction. 9. The system updates book
+availability.
+
+8.4 Use Case: Return a Book
+
+Use Case ID: UC-04 Actor: Librarian Precondition: The book has an active
+borrowing record. Postcondition: The book is marked as returned and its
+availability is updated.
+
+Main Flow: 1. The student submits the borrowed book to the librarian. 2.
+The librarian retrieves the borrowing transaction. 3. The system checks
+the due date and return date. 4. The system calculates an overdue fine,
+if applicable. 5. The librarian confirms the return. 6. The system
+updates the borrowing transaction. 7. The system updates book
+availability. 8. The system stores the fine information, if applicable.
+
+9.  ACCEPTANCE CRITERIA
+
+The system shall be considered acceptable when the following conditions
+are met:
+
+1.  Students can successfully register and log in.
+
+2.  Librarians can securely log in.
+
+3.  Students can view, search, and filter books.
+
+4.  Students can check book availability.
+
+5.  Students can submit and cancel pending borrowing requests.
+
+6.  Students can view their borrowed books and borrowing history.
+
+7.  Librarians can add, update, and delete book records.
+
+8.  Librarians can view registered student records.
+
+9.  Librarians can approve or reject borrowing requests.
+
+10. Librarians can issue books and record returns.
+
+11. The system correctly updates book availability after issuance and
+    return.
+
+12. The system correctly identifies overdue books.
+
+13. The system calculates overdue fines according to the predefined fine
+    rate.
+
+14. Students cannot access restricted librarian functionalities.
+
+15. Application data is stored and retrieved correctly from PostgreSQL.
+
+16. CONCLUSION
+
